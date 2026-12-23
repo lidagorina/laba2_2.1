@@ -1,0 +1,13 @@
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  performance-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -performance-avoid-endl,
+  -clang-analyzer-security.ArrayBound,
+  -bugprone-signed-bitwise,
+  -bugprone-exception-escape
+WarningsAsErrors: ''
+HeaderFilterRegex: 'core/.*'

@@ -1,0 +1,1769 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>array: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">dbms-go/core/array/array.go (100.0%)</option>
+				
+				<option value="file1">dbms-go/core/array/interface.go (100.0%)</option>
+				
+				<option value="file2">dbms-go/core/common/common.go (100.0%)</option>
+				
+				<option value="file3">dbms-go/core/dlist/dlist.go (100.0%)</option>
+				
+				<option value="file4">dbms-go/core/dlist/interface.go (100.0%)</option>
+				
+				<option value="file5">dbms-go/core/flist/flist.go (100.0%)</option>
+				
+				<option value="file6">dbms-go/core/flist/interface.go (100.0%)</option>
+				
+				<option value="file7">dbms-go/core/hash/hash.go (100.0%)</option>
+				
+				<option value="file8">dbms-go/core/hash/interface.go (100.0%)</option>
+				
+				<option value="file9">dbms-go/core/queue/interface.go (100.0%)</option>
+				
+				<option value="file10">dbms-go/core/queue/queue.go (100.0%)</option>
+				
+				<option value="file11">dbms-go/core/stack/interface.go (100.0%)</option>
+				
+				<option value="file12">dbms-go/core/stack/stack.go (100.0%)</option>
+				
+				<option value="file13">dbms-go/core/tree/interface.go (100.0%)</option>
+				
+				<option value="file14">dbms-go/core/tree/tree.go (100.0%)</option>
+				
+				<option value="file15">dbms-go/main.go (90.2%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// array —  массив (команды на букву M)
+
+package array
+
+import (
+        "strconv"
+        "strings"
+
+        "dbms-go/core/common"
+)
+
+// data — сколько поместится, size — сколько занято.
+type Array struct {
+        data []string
+        size int
+}
+
+// Увеличить память
+func grow(a *Array) <span class="cov8" title="1">{
+        newCapacity := len(a.data) * 2
+        if newCapacity == 0 </span><span class="cov8" title="1">{
+                newCapacity = 4
+        }</span>
+        <span class="cov8" title="1">newData := make([]string, newCapacity)
+        for i := 0; i &lt; a.size; i++ </span><span class="cov8" title="1">{
+                newData[i] = a.data[i]
+        }</span>
+        <span class="cov8" title="1">a.data = newData</span>
+}
+
+func checkIndex(a *Array, index int) <span class="cov8" title="1">{
+        if index &gt;= a.size </span><span class="cov8" title="1">{
+                common.Fail("индекс " + strconv.Itoa(index) + " вне массива - длина " + strconv.Itoa(a.size))
+        }</span>
+}
+
+// O(1) в среднем: обычно просто кладём в свободную ячейку
+func push(a *Array, value string) <span class="cov8" title="1">{
+        if a.size == len(a.data) </span><span class="cov8" title="1">{
+                grow(a)
+        }</span>
+        <span class="cov8" title="1">a.data[a.size] = value
+        a.size++</span>
+}
+
+// O(n): элементы правее индекса сдвигаются вправо
+func insert(a *Array, index int, value string) <span class="cov8" title="1">{
+        if index &gt; a.size </span><span class="cov8" title="1">{
+                common.Fail("индекс " + strconv.Itoa(index) + " вне массива - длина " + strconv.Itoa(a.size))
+        }</span>
+        <span class="cov8" title="1">if a.size == len(a.data) </span><span class="cov8" title="1">{
+                grow(a)
+        }</span>
+        <span class="cov8" title="1">for i := a.size; i &gt; index; i-- </span><span class="cov8" title="1">{
+                a.data[i] = a.data[i-1]
+        }</span>
+        <span class="cov8" title="1">a.data[index] = value
+        a.size++</span>
+}
+
+// O(1)
+func get(a *Array, index int) string <span class="cov8" title="1">{
+        checkIndex(a, index)
+        return a.data[index]
+}</span>
+
+// O(1)
+func set(a *Array, index int, value string) <span class="cov8" title="1">{
+        checkIndex(a, index)
+        a.data[index] = value
+}</span>
+
+// O(n): элементы правее индекса сдвигаются влево
+func remove(a *Array, index int) string <span class="cov8" title="1">{
+        checkIndex(a, index)
+        removed := a.data[index]
+        for i := index; i &lt; a.size-1; i++ </span><span class="cov8" title="1">{
+                a.data[i] = a.data[i+1]
+        }</span>
+        <span class="cov8" title="1">a.size--
+        return removed</span>
+}
+
+func toString(a *Array) string <span class="cov8" title="1">{
+        return "[" + strings.Join(a.data[:a.size], ", ") + "]"
+}</span>
+
+func toText(a *Array) string <span class="cov8" title="1">{
+        return strings.Join(a.data[:a.size], " ")
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package array
+
+import (
+        "strconv"
+
+        "dbms-go/core/common"
+)
+
+// Load — заполнить массив элементами из файла
+func Load(a *Array, items []string) <span class="cov8" title="1">{
+        for _, item := range items </span><span class="cov8" title="1">{
+                push(a, item)
+        }</span>
+}
+
+// [a, b, c]
+func Print(a *Array) string <span class="cov8" title="1">{ return toString(a) }</span>
+
+// a b c
+func ToText(a *Array) string <span class="cov8" title="1">{ return toText(a) }</span>
+
+// выполнить команду M
+func Command(a *Array, cmd string, args []string) string <span class="cov8" title="1">{
+        switch cmd </span>{
+        case "MCREATE":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "MCREATE имя")
+                return "OK"</span>
+        case "MPUSH":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "MPUSH имя значение")
+                push(a, args[0])
+                return args[0]</span>
+        case "MINSERT":<span class="cov8" title="1">
+                common.NeedArgs(args, 2, "MINSERT имя индекс значение")
+                insert(a, common.ToIndex(args[0]), args[1])
+                return args[1]</span>
+        case "MGET":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "MGET имя индекс")
+                return get(a, common.ToIndex(args[0]))</span>
+        case "MSET":<span class="cov8" title="1">
+                common.NeedArgs(args, 2, "MSET имя индекс значение")
+                set(a, common.ToIndex(args[0]), args[1])
+                return args[1]</span>
+        case "MDEL":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "MDEL имя индекс")
+                return remove(a, common.ToIndex(args[0]))</span>
+        case "MLEN":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "MLEN имя")
+                return strconv.Itoa(a.size)</span>
+        }
+        <span class="cov8" title="1">common.Fail("неизвестная команда " + cmd)
+        return ""</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">// Пакет common — общее
+
+package common
+
+import (
+        "fmt"
+        "os"
+        "strconv"
+)
+
+// Exit — выход из программы (в тестах подменяется)
+var Exit = os.Exit
+
+// Fail — напечатать ошибку и сразу завершить программу.
+func Fail(message string) <span class="cov8" title="1">{
+        fmt.Println("Ошибка:", message)
+        Exit(1)
+}</span>
+
+// проверить, что у команды нужное число аргументов
+func NeedArgs(args []string, count int, format string) <span class="cov8" title="1">{
+        if len(args) != count </span><span class="cov8" title="1">{
+                Fail("неверное число аргументов, формат: " + format)
+        }</span>
+}
+
+// перевести строку в номер/индекс
+func ToIndex(text string) int <span class="cov8" title="1">{
+        if text == "" || len(text) &gt; 9 </span><span class="cov8" title="1">{
+                Fail("'" + text + "' — не индекс")
+        }</span>
+        <span class="cov8" title="1">for _, c := range text </span><span class="cov8" title="1">{
+                if c &lt; '0' || c &gt; '9' </span><span class="cov8" title="1">{
+                        Fail("'" + text + "' — не индекс")
+                }</span>
+        }
+        <span class="cov8" title="1">number, _ := strconv.Atoi(text)
+        return number</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">// dlist — двусвязный список (команды на букву L)
+
+// искать его с начала не нужно (O(1) вместо O(n)).
+package dlist
+
+import (
+        "strconv"
+
+        "dbms-go/core/common"
+)
+
+// DNode — узел: значение + ссылка на след и на пред узел
+type DNode struct {
+        value string
+        next  *DNode
+        prev  *DNode
+}
+
+type DList struct {
+        head *DNode
+        tail *DNode
+        size int
+}
+
+func findNode(list *DList, value string) *DNode <span class="cov8" title="1">{
+        for cur := list.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur.value == value </span><span class="cov8" title="1">{
+                        return cur
+                }</span>
+        }
+        <span class="cov8" title="1">common.Fail("элемент '" + value + "' не найден")
+        return nil</span>
+}
+
+// Вставить новый узел сразу после node
+func insertAfterNode(list *DList, node *DNode, value string) <span class="cov8" title="1">{
+        fresh := &amp;DNode{value: value, prev: node, next: node.next}
+        if node.next != nil </span><span class="cov8" title="1">{
+                node.next.prev = fresh
+        }</span> else<span class="cov8" title="1"> {
+                list.tail = fresh
+        }</span>
+        <span class="cov8" title="1">node.next = fresh
+        list.size++</span>
+}
+
+// Убрать узел
+func removeNode(list *DList, node *DNode) string <span class="cov8" title="1">{
+        if node.prev != nil </span><span class="cov8" title="1">{
+                node.prev.next = node.next
+        }</span> else<span class="cov8" title="1"> {
+                list.head = node.next
+        }</span>
+        <span class="cov8" title="1">if node.next != nil </span><span class="cov8" title="1">{
+                node.next.prev = node.prev
+        }</span> else<span class="cov8" title="1"> {
+                list.tail = node.prev
+        }</span>
+        <span class="cov8" title="1">list.size--
+        return node.value</span>
+}
+
+// Добавление
+
+func pushHead(list *DList, value string) <span class="cov8" title="1">{
+        node := &amp;DNode{value: value, next: list.head}
+        if list.head != nil </span><span class="cov8" title="1">{
+                list.head.prev = node
+        }</span> else<span class="cov8" title="1"> {
+                list.tail = node
+        }</span>
+        <span class="cov8" title="1">list.head = node
+        list.size++</span>
+}
+
+func pushTail(list *DList, value string) <span class="cov8" title="1">{
+        if list.tail == nil </span><span class="cov8" title="1">{
+                pushHead(list, value)
+        }</span> else<span class="cov8" title="1"> {
+                insertAfterNode(list, list.tail, value)
+        }</span>
+}
+
+func insertBefore(list *DList, target, value string) <span class="cov8" title="1">{
+        node := findNode(list, target)
+        if node.prev == nil </span><span class="cov8" title="1">{
+                pushHead(list, value)
+        }</span> else<span class="cov8" title="1"> {
+                insertAfterNode(list, node.prev, value)
+        }</span>
+}
+
+func insertAfter(list *DList, target, value string) <span class="cov8" title="1">{
+        insertAfterNode(list, findNode(list, target), value)
+}</span>
+
+// Удаление
+
+func delHead(list *DList) string <span class="cov8" title="1">{
+        if list.head == nil </span><span class="cov8" title="1">{
+                common.Fail("список пуст")
+        }</span>
+        <span class="cov8" title="1">return removeNode(list, list.head)</span>
+}
+
+func delTail(list *DList) string <span class="cov8" title="1">{
+        if list.head == nil </span><span class="cov8" title="1">{
+                common.Fail("список пуст")
+        }</span>
+        <span class="cov8" title="1">return removeNode(list, list.tail)</span>
+}
+
+func delBefore(list *DList, target string) string <span class="cov8" title="1">{
+        node := findNode(list, target)
+        if node.prev == nil </span><span class="cov8" title="1">{
+                common.Fail("перед - " + target + " - нет элементов")
+        }</span>
+        <span class="cov8" title="1">return removeNode(list, node.prev)</span>
+}
+
+func delAfter(list *DList, target string) string <span class="cov8" title="1">{
+        node := findNode(list, target)
+        if node.next == nil </span><span class="cov8" title="1">{
+                common.Fail("после '" + target + "' нет элементов")
+        }</span>
+        <span class="cov8" title="1">return removeNode(list, node.next)</span>
+}
+
+func delValue(list *DList, value string) string <span class="cov8" title="1">{
+        return removeNode(list, findNode(list, value))
+}</span>
+
+// Поиск и чтение
+
+func find(list *DList, value string) int <span class="cov8" title="1">{
+        index := 0
+        for cur := list.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur.value == value </span><span class="cov8" title="1">{
+                        return index
+                }</span>
+                <span class="cov8" title="1">index++</span>
+        }
+        <span class="cov8" title="1">return -1</span>
+}
+
+func get(list *DList, index int) string <span class="cov8" title="1">{
+        if index &gt;= list.size </span><span class="cov8" title="1">{
+                common.Fail("индекс " + strconv.Itoa(index) + " вне списка - длина " + strconv.Itoa(list.size))
+        }</span>
+        <span class="cov8" title="1">cur := list.head
+        for i := 0; i &lt; index; i++ </span><span class="cov8" title="1">{
+                cur = cur.next
+        }</span>
+        <span class="cov8" title="1">return cur.value</span>
+}
+
+func toString(list *DList) string <span class="cov8" title="1">{
+        if list.head == nil </span><span class="cov8" title="1">{
+                return "(пусто)"
+        }</span>
+        <span class="cov8" title="1">result := ""
+        for cur := list.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur != list.head </span><span class="cov8" title="1">{
+                        result += " &lt;-&gt; "
+                }</span>
+                <span class="cov8" title="1">result += cur.value</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+
+// Идём с хвоста по ссылкам prev
+func printReverse(list *DList) string <span class="cov8" title="1">{
+        if list.tail == nil </span><span class="cov8" title="1">{
+                return "(пусто)"
+        }</span>
+        <span class="cov8" title="1">result := ""
+        for cur := list.tail; cur != nil; cur = cur.prev </span><span class="cov8" title="1">{
+                if cur != list.tail </span><span class="cov8" title="1">{
+                        result += " &lt;-&gt; "
+                }</span>
+                <span class="cov8" title="1">result += cur.value</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+
+func toText(list *DList) string <span class="cov8" title="1">{
+        result := ""
+        for cur := list.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur != list.head </span><span class="cov8" title="1">{
+                        result += " "
+                }</span>
+                <span class="cov8" title="1">result += cur.value</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package dlist
+
+import (
+        "strconv"
+
+        "dbms-go/core/common"
+)
+
+// заполнить структуру элементами из файла
+func Load(list *DList, items []string) <span class="cov8" title="1">{
+        for _, item := range items </span><span class="cov8" title="1">{
+                pushTail(list, item)
+        }</span>
+}
+
+func Print(list *DList) string <span class="cov8" title="1">{ return toString(list) }</span>
+
+// строка для файла
+func ToText(list *DList) string <span class="cov8" title="1">{ return toText(list) }</span>
+
+func Command(list *DList, cmd string, args []string) string <span class="cov8" title="1">{
+        switch cmd </span>{
+        case "LPUSHHEAD":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "LPUSHHEAD имя значение")
+                pushHead(list, args[0])
+                return args[0]</span>
+        case "LPUSH", "LPUSHTAIL":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, cmd+" имя значение")
+                pushTail(list, args[0])
+                return args[0]</span>
+        case "LINSERTBEFORE":<span class="cov8" title="1">
+                common.NeedArgs(args, 2, "LINSERTBEFORE имя цель значение")
+                insertBefore(list, args[0], args[1])
+                return args[1]</span>
+        case "LINSERTAFTER":<span class="cov8" title="1">
+                common.NeedArgs(args, 2, "LINSERTAFTER имя цель значение")
+                insertAfter(list, args[0], args[1])
+                return args[1]</span>
+        case "LDELHEAD":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "LDELHEAD имя")
+                return delHead(list)</span>
+        case "LDELTAIL":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "LDELTAIL имя")
+                return delTail(list)</span>
+        case "LDELBEFORE":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "LDELBEFORE имя цель")
+                return delBefore(list, args[0])</span>
+        case "LDELAFTER":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "LDELAFTER имя цель")
+                return delAfter(list, args[0])</span>
+        case "LDEL":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "LDEL имя значение")
+                return delValue(list, args[0])</span>
+        case "LFIND":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "LFIND имя значение")
+                return strconv.Itoa(find(list, args[0]))</span>
+        case "LGET":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "LGET имя индекс")
+                return get(list, common.ToIndex(args[0]))</span>
+        case "LPRINTREV":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "LPRINTREV имя")
+                return printReverse(list)</span>
+        }
+        <span class="cov8" title="1">common.Fail("неизвестная команда " + cmd)
+        return ""</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">// flist — односвязный список (команды на букву F)
+
+package flist
+
+import (
+        "strconv"
+
+        "dbms-go/core/common"
+)
+
+// значение + ссылка на след узел
+type FNode struct {
+        value string
+        next  *FNode
+}
+
+// первый узел, последний узел, количество
+type FList struct {
+        head *FNode
+        tail *FNode
+        size int
+}
+
+// Найти узел по значению
+func findNode(list *FList, value string) *FNode <span class="cov8" title="1">{
+        for cur := list.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur.value == value </span><span class="cov8" title="1">{
+                        return cur
+                }</span>
+        }
+        <span class="cov8" title="1">common.Fail("элемент '" + value + "' не найден")
+        return nil</span>
+}
+
+// Найти узел перед node. идём с начала, O(n)
+func prevOf(list *FList, node *FNode) *FNode <span class="cov8" title="1">{
+        cur := list.head
+        for cur.next != node </span><span class="cov8" title="1">{
+                cur = cur.next
+        }</span>
+        <span class="cov8" title="1">return cur</span>
+}
+
+// Вставить новый узел сразу после node
+func insertAfterNode(list *FList, node *FNode, value string) <span class="cov8" title="1">{
+        node.next = &amp;FNode{value: value, next: node.next}
+        if node == list.tail </span><span class="cov8" title="1">{
+                list.tail = node.next
+        }</span>
+        <span class="cov8" title="1">list.size++</span>
+}
+
+func removeNode(list *FList, node *FNode) string <span class="cov8" title="1">{
+        if node == list.head </span><span class="cov8" title="1">{
+                list.head = node.next
+                if list.head == nil </span><span class="cov8" title="1">{
+                        list.tail = nil
+                }</span>
+        } else<span class="cov8" title="1"> {
+                prev := prevOf(list, node)
+                prev.next = node.next
+                if node == list.tail </span><span class="cov8" title="1">{
+                        list.tail = prev
+                }</span>
+        }
+        <span class="cov8" title="1">list.size--
+        return node.value</span>
+}
+
+// Добавление
+
+func pushHead(list *FList, value string) <span class="cov8" title="1">{
+        list.head = &amp;FNode{value: value, next: list.head}
+        if list.tail == nil </span><span class="cov8" title="1">{
+                list.tail = list.head
+        }</span>
+        <span class="cov8" title="1">list.size++</span>
+}
+
+func pushTail(list *FList, value string) <span class="cov8" title="1">{
+        if list.tail == nil </span><span class="cov8" title="1">{
+                pushHead(list, value)
+        }</span> else<span class="cov8" title="1"> {
+                insertAfterNode(list, list.tail, value)
+        }</span>
+}
+
+func insertBefore(list *FList, target, value string) <span class="cov8" title="1">{
+        node := findNode(list, target)
+        if node == list.head </span><span class="cov8" title="1">{
+                pushHead(list, value)
+        }</span> else<span class="cov8" title="1"> {
+                insertAfterNode(list, prevOf(list, node), value)
+        }</span>
+}
+
+func insertAfter(list *FList, target, value string) <span class="cov8" title="1">{
+        insertAfterNode(list, findNode(list, target), value)
+}</span>
+
+// Удаление
+
+func delHead(list *FList) string <span class="cov8" title="1">{
+        if list.head == nil </span><span class="cov8" title="1">{
+                common.Fail("список пуст")
+        }</span>
+        <span class="cov8" title="1">return removeNode(list, list.head)</span>
+}
+
+func delTail(list *FList) string <span class="cov8" title="1">{
+        if list.head == nil </span><span class="cov8" title="1">{
+                common.Fail("список пуст")
+        }</span>
+        <span class="cov8" title="1">return removeNode(list, list.tail)</span>
+}
+
+func delBefore(list *FList, target string) string <span class="cov8" title="1">{
+        node := findNode(list, target)
+        if node == list.head </span><span class="cov8" title="1">{
+                common.Fail("перед '" + target + "' нет элементов")
+        }</span>
+        <span class="cov8" title="1">return removeNode(list, prevOf(list, node))</span>
+}
+
+func delAfter(list *FList, target string) string <span class="cov8" title="1">{
+        node := findNode(list, target)
+        if node.next == nil </span><span class="cov8" title="1">{
+                common.Fail("после '" + target + "' нет элементов")
+        }</span>
+        <span class="cov8" title="1">return removeNode(list, node.next)</span>
+}
+
+func delValue(list *FList, value string) string <span class="cov8" title="1">{
+        return removeNode(list, findNode(list, value))
+}</span>
+
+// Поиск и чтение
+
+func find(list *FList, value string) int <span class="cov8" title="1">{
+        index := 0
+        for cur := list.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur.value == value </span><span class="cov8" title="1">{
+                        return index
+                }</span>
+                <span class="cov8" title="1">index++</span>
+        }
+        <span class="cov8" title="1">return -1</span>
+}
+
+func get(list *FList, index int) string <span class="cov8" title="1">{
+        if index &gt;= list.size </span><span class="cov8" title="1">{
+                common.Fail("индекс " + strconv.Itoa(index) + " вне списка (длина " + strconv.Itoa(list.size) + ")")
+        }</span>
+        <span class="cov8" title="1">cur := list.head
+        for i := 0; i &lt; index; i++ </span><span class="cov8" title="1">{
+                cur = cur.next
+        }</span>
+        <span class="cov8" title="1">return cur.value</span>
+}
+
+func toString(list *FList) string <span class="cov8" title="1">{
+        if list.head == nil </span><span class="cov8" title="1">{
+                return "(пусто)"
+        }</span>
+        <span class="cov8" title="1">result := ""
+        for cur := list.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur != list.head </span><span class="cov8" title="1">{
+                        result += " -&gt; "
+                }</span>
+                <span class="cov8" title="1">result += cur.value</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+
+// сначала выводим всё, что после узла, потом сам узел
+func printBackwards(node *FNode, result *string) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">printBackwards(node.next, result)
+        if *result != "" </span><span class="cov8" title="1">{
+                *result += " -&gt; "
+        }</span>
+        <span class="cov8" title="1">*result += node.value</span>
+}
+
+func printReverse(list *FList) string <span class="cov8" title="1">{
+        if list.head == nil </span><span class="cov8" title="1">{
+                return "(пусто)"
+        }</span>
+        <span class="cov8" title="1">result := ""
+        printBackwards(list.head, &amp;result)
+        return result</span>
+}
+
+func toText(list *FList) string <span class="cov8" title="1">{
+        result := ""
+        for cur := list.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur != list.head </span><span class="cov8" title="1">{
+                        result += " "
+                }</span>
+                <span class="cov8" title="1">result += cur.value</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package flist
+
+import (
+        "strconv"
+
+        "dbms-go/core/common"
+)
+
+// заполнить структуру элементами из файла
+func Load(list *FList, items []string) <span class="cov8" title="1">{
+        for _, item := range items </span><span class="cov8" title="1">{
+                pushTail(list, item)
+        }</span>
+}
+
+func Print(list *FList) string <span class="cov8" title="1">{ return toString(list) }</span>
+
+func ToText(list *FList) string <span class="cov8" title="1">{ return toText(list) }</span>
+
+func Command(list *FList, cmd string, args []string) string <span class="cov8" title="1">{
+        switch cmd </span>{
+        case "FPUSHHEAD":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "FPUSHHEAD имя значение")
+                pushHead(list, args[0])
+                return args[0]</span>
+        case "FPUSH", "FPUSHTAIL":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, cmd+" имя значение")
+                pushTail(list, args[0])
+                return args[0]</span>
+        case "FINSERTBEFORE":<span class="cov8" title="1">
+                common.NeedArgs(args, 2, "FINSERTBEFORE имя цель значение")
+                insertBefore(list, args[0], args[1])
+                return args[1]</span>
+        case "FINSERTAFTER":<span class="cov8" title="1">
+                common.NeedArgs(args, 2, "FINSERTAFTER имя цель значение")
+                insertAfter(list, args[0], args[1])
+                return args[1]</span>
+        case "FDELHEAD":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "FDELHEAD имя")
+                return delHead(list)</span>
+        case "FDELTAIL":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "FDELTAIL имя")
+                return delTail(list)</span>
+        case "FDELBEFORE":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "FDELBEFORE имя цель")
+                return delBefore(list, args[0])</span>
+        case "FDELAFTER":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "FDELAFTER имя цель")
+                return delAfter(list, args[0])</span>
+        case "FDEL":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "FDEL имя значение")
+                return delValue(list, args[0])</span>
+        case "FFIND":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "FFIND имя значение")
+                return strconv.Itoa(find(list, args[0]))</span>
+        case "FGET":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "FGET имя индекс")
+                return get(list, common.ToIndex(args[0]))</span>
+        case "FPRINTREV":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "FPRINTREV имя")
+                return printReverse(list)</span>
+        }
+        <span class="cov8" title="1">common.Fail("неизвестная команда " + cmd)
+        return ""</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">// Пакет hash — хеш-таблица с цепочками (команды на букву H).
+
+package hash
+
+import (
+        "dbms-go/core/common"
+)
+
+type HNode struct {
+        key   string
+        value string
+        next  *HNode
+}
+
+type Hash struct {
+        buckets []*HNode
+        size    int
+}
+
+func hashFunc(key string, capacity int) int <span class="cov8" title="1">{
+        h := 0
+        for i := 0; i &lt; len(key); i++ </span><span class="cov8" title="1">{
+                h = (h*31 + int(key[i])) % capacity
+        }</span>
+        <span class="cov8" title="1">return h</span>
+}
+
+// Увеличить таблицу в 2 раза и разложить узлы заново
+func rehash(h *Hash) <span class="cov8" title="1">{
+        newCap := 8
+        if len(h.buckets) &gt; 0 </span><span class="cov8" title="1">{
+                newCap = len(h.buckets) * 2
+        }</span>
+        <span class="cov8" title="1">newBuckets := make([]*HNode, newCap)
+        for _, cur := range h.buckets </span><span class="cov8" title="1">{
+                for cur != nil </span><span class="cov8" title="1">{
+                        next := cur.next
+                        idx := hashFunc(cur.key, newCap)
+                        cur.next = newBuckets[idx]
+                        newBuckets[idx] = cur
+                        cur = next
+                }</span>
+        }
+        <span class="cov8" title="1">h.buckets = newBuckets</span>
+}
+
+func findNode(h *Hash, key string) *HNode <span class="cov8" title="1">{
+        if len(h.buckets) == 0 </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">for cur := h.buckets[hashFunc(key, len(h.buckets))]; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur.key == key </span><span class="cov8" title="1">{
+                        return cur
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+// O(1) в среднем
+func set(h *Hash, key, value string) <span class="cov8" title="1">{
+        if key == "" </span><span class="cov8" title="1">{
+                common.Fail("ключ не может быть пустым")
+        }</span>
+        <span class="cov8" title="1">if found := findNode(h, key); found != nil </span><span class="cov8" title="1">{
+                found.value = value
+                return
+        }</span>
+        <span class="cov8" title="1">if h.size &gt;= len(h.buckets) </span><span class="cov8" title="1">{
+                rehash(h)
+        }</span>
+        <span class="cov8" title="1">idx := hashFunc(key, len(h.buckets))
+        h.buckets[idx] = &amp;HNode{key: key, value: value, next: h.buckets[idx]}
+        h.size++</span>
+}
+
+func get(h *Hash, key string) string <span class="cov8" title="1">{
+        node := findNode(h, key)
+        if node == nil </span><span class="cov8" title="1">{
+                common.Fail("ключ " + key + " не найден")
+        }</span>
+        <span class="cov8" title="1">return node.value</span>
+}
+
+func contains(h *Hash, key string) bool <span class="cov8" title="1">{
+        return findNode(h, key) != nil
+}</span>
+
+func remove(h *Hash, key string) string <span class="cov8" title="1">{
+        if len(h.buckets) == 0 </span><span class="cov8" title="1">{
+                common.Fail("ключ " + key + " не найден")
+        }</span>
+        <span class="cov8" title="1">idx := hashFunc(key, len(h.buckets))
+        var prev *HNode
+        for cur := h.buckets[idx]; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur.key == key </span><span class="cov8" title="1">{
+                        if prev == nil </span><span class="cov8" title="1">{
+                                h.buckets[idx] = cur.next
+                        }</span> else<span class="cov8" title="1"> {
+                                prev.next = cur.next
+                        }</span>
+                        <span class="cov8" title="1">h.size--
+                        return cur.value</span>
+                }
+                <span class="cov8" title="1">prev = cur</span>
+        }
+        <span class="cov8" title="1">common.Fail("ключ " + key + " не найден")
+        return ""</span>
+}
+
+// {a: 1, b: 2}
+func toString(h *Hash) string <span class="cov8" title="1">{
+        result := "{"
+        for _, cur := range h.buckets </span><span class="cov8" title="1">{
+                for ; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                        if result != "{" </span><span class="cov8" title="1">{
+                                result += ", "
+                        }</span>
+                        <span class="cov8" title="1">result += cur.key + ": " + cur.value</span>
+                }
+        }
+        <span class="cov8" title="1">return result + "}"</span>
+}
+
+// a 1 b 2
+func toText(h *Hash) string <span class="cov8" title="1">{
+        result := ""
+        for _, cur := range h.buckets </span><span class="cov8" title="1">{
+                for ; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                        if result != "" </span><span class="cov8" title="1">{
+                                result += " "
+                        }</span>
+                        <span class="cov8" title="1">result += cur.key + " " + cur.value</span>
+                }
+        }
+        <span class="cov8" title="1">return result</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package hash
+
+import (
+        "strconv"
+
+        "dbms-go/core/common"
+)
+
+// пары ключ-значение идут подряд: key value key value ...
+func Load(h *Hash, items []string) <span class="cov8" title="1">{
+        for i := 0; i+1 &lt; len(items); i += 2 </span><span class="cov8" title="1">{
+                set(h, items[i], items[i+1])
+        }</span>
+}
+
+func Print(h *Hash) string <span class="cov8" title="1">{ return toString(h) }</span>
+
+func ToText(h *Hash) string <span class="cov8" title="1">{ return toText(h) }</span>
+
+func Command(h *Hash, cmd string, args []string) string <span class="cov8" title="1">{
+        switch cmd </span>{
+        case "HCREATE":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "HCREATE имя")
+                return "OK"</span>
+        case "HSET":<span class="cov8" title="1">
+                common.NeedArgs(args, 2, "HSET имя ключ значение")
+                set(h, args[0], args[1])
+                return args[1]</span>
+        case "HGET":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "HGET имя ключ")
+                return get(h, args[0])</span>
+        case "HCONTAINS":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "HCONTAINS имя ключ")
+                if contains(h, args[0]) </span><span class="cov8" title="1">{
+                        return "TRUE"
+                }</span>
+                <span class="cov8" title="1">return "FALSE"</span>
+        case "HDEL":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "HDEL имя ключ")
+                return remove(h, args[0])</span>
+        case "HSIZE":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "HSIZE имя")
+                return strconv.Itoa(h.size)</span>
+        }
+        <span class="cov8" title="1">common.Fail("неизвестная команда " + cmd)
+        return ""</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package queue
+
+import (
+        "dbms-go/core/common"
+)
+
+// заполнить структуру элементами из файла
+func Load(q *Queue, items []string) <span class="cov8" title="1">{
+        for _, item := range items </span><span class="cov8" title="1">{
+                push(q, item)
+        }</span>
+}
+
+func Print(q *Queue) string <span class="cov8" title="1">{ return toString(q) }</span>
+
+func ToText(q *Queue) string <span class="cov8" title="1">{ return toText(q) }</span>
+
+func Command(q *Queue, cmd string, args []string) string <span class="cov8" title="1">{
+        switch cmd </span>{
+        case "QPUSH":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "QPUSH имя значение")
+                push(q, args[0])
+                return args[0]</span>
+        case "QPOP":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "QPOP имя")
+                return pop(q)</span>
+        }
+        <span class="cov8" title="1">common.Fail("неизвестная команда " + cmd)
+        return ""</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">// Пакет queue — очередь (команды на букву Q).
+
+package queue
+
+import (
+        "dbms-go/core/common"
+)
+
+type QNode struct {
+        value string
+        next  *QNode
+}
+
+type Queue struct {
+        head *QNode // начало очереди — отсюда забираем
+        tail *QNode // конец очереди — сюда добавляем
+}
+
+// O(1): новый узел цепляем за последний
+func push(q *Queue, value string) <span class="cov8" title="1">{
+        node := &amp;QNode{value: value}
+        if q.tail == nil </span><span class="cov8" title="1">{
+                q.head = node
+        }</span> else<span class="cov8" title="1"> {
+                q.tail.next = node
+        }</span>
+        <span class="cov8" title="1">q.tail = node</span>
+}
+
+// O(1): забираем первый узел
+func pop(q *Queue) string <span class="cov8" title="1">{
+        if q.head == nil </span><span class="cov8" title="1">{
+                common.Fail("очередь пуста")
+        }</span>
+        <span class="cov8" title="1">value := q.head.value
+        q.head = q.head.next
+        if q.head == nil </span><span class="cov8" title="1">{
+                q.tail = nil
+        }</span>
+        <span class="cov8" title="1">return value</span>
+}
+
+func toString(q *Queue) string <span class="cov8" title="1">{
+        if q.head == nil </span><span class="cov8" title="1">{
+                return "(пусто)"
+        }</span>
+        <span class="cov8" title="1">result := "начало -&gt; "
+        for cur := q.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur != q.head </span><span class="cov8" title="1">{
+                        result += " | "
+                }</span>
+                <span class="cov8" title="1">result += cur.value</span>
+        }
+        <span class="cov8" title="1">return result + " &lt;- конец"</span>
+}
+
+// Для файла
+func toText(q *Queue) string <span class="cov8" title="1">{
+        result := ""
+        for cur := q.head; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur != q.head </span><span class="cov8" title="1">{
+                        result += " "
+                }</span>
+                <span class="cov8" title="1">result += cur.value</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package stack
+
+import (
+        "dbms-go/core/common"
+)
+
+// В файле стек записан от вершины ко дну, поэтому кладём с конца.
+func Load(s *Stack, items []string) <span class="cov8" title="1">{
+        for i := len(items) - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
+                push(s, items[i])
+        }</span>
+}
+
+func Print(s *Stack) string <span class="cov8" title="1">{ return toString(s) }</span>
+
+func ToText(s *Stack) string <span class="cov8" title="1">{ return toText(s) }</span>
+
+func Command(s *Stack, cmd string, args []string) string <span class="cov8" title="1">{
+        switch cmd </span>{
+        case "SPUSH":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "SPUSH имя значение")
+                push(s, args[0])
+                return args[0]</span>
+        case "SPOP":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "SPOP имя")
+                return pop(s)</span>
+        }
+        <span class="cov8" title="1">common.Fail("неизвестная команда " + cmd)
+        return ""</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">// Пакет stack — стек (команды на букву S).
+
+package stack
+
+import (
+        "dbms-go/core/common"
+)
+
+type SNode struct {
+        value string
+        next  *SNode // элемент, который лежит ниже
+}
+
+type Stack struct {
+        top *SNode // верхний элемент
+}
+
+// O(1): новый узел становится вершиной, а старая вершина — под ним
+func push(s *Stack, value string) <span class="cov8" title="1">{
+        s.top = &amp;SNode{value: value, next: s.top}
+}</span>
+
+// O(1): снимаем вершину
+func pop(s *Stack) string <span class="cov8" title="1">{
+        if s.top == nil </span><span class="cov8" title="1">{
+                common.Fail("стек пуст")
+        }</span>
+        <span class="cov8" title="1">value := s.top.value
+        s.top = s.top.next
+        return value</span>
+}
+
+func toString(s *Stack) string <span class="cov8" title="1">{
+        if s.top == nil </span><span class="cov8" title="1">{
+                return "(пусто)"
+        }</span>
+        <span class="cov8" title="1">result := "вершина -&gt; "
+        for cur := s.top; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur != s.top </span><span class="cov8" title="1">{
+                        result += " | "
+                }</span>
+                <span class="cov8" title="1">result += cur.value</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+
+// Для файла: от вершины ко дну
+func toText(s *Stack) string <span class="cov8" title="1">{
+        result := ""
+        for cur := s.top; cur != nil; cur = cur.next </span><span class="cov8" title="1">{
+                if cur != s.top </span><span class="cov8" title="1">{
+                        result += " "
+                }</span>
+                <span class="cov8" title="1">result += cur.value</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package tree
+
+import (
+        "dbms-go/core/common"
+)
+
+// заполнить дерево из файла: # — пустая ячейка
+func Load(t *Tree, items []string) <span class="cov8" title="1">{
+        for i, item := range items </span><span class="cov8" title="1">{
+                if item != empty </span><span class="cov8" title="1">{
+                        insertAt(t, i, item)
+                }</span>
+        }
+}
+
+func Print(t *Tree) string <span class="cov8" title="1">{ return toString(t) }</span>
+
+func ToText(t *Tree) string <span class="cov8" title="1">{ return toText(t) }</span>
+
+func boolText(ok bool) string <span class="cov8" title="1">{
+        if ok </span><span class="cov8" title="1">{
+                return "TRUE"
+        }</span>
+        <span class="cov8" title="1">return "FALSE"</span>
+}
+
+func Command(t *Tree, cmd string, args []string) string <span class="cov8" title="1">{
+        switch cmd </span>{
+        case "TINSERT":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "TINSERT имя значение")
+                insert(t, args[0])
+                return args[0]</span>
+        case "TINSERTAT":<span class="cov8" title="1">
+                common.NeedArgs(args, 2, "TINSERTAT имя индекс значение")
+                insertAt(t, common.ToIndex(args[0]), args[1])
+                return args[1]</span>
+        case "TGET":<span class="cov8" title="1">
+                common.NeedArgs(args, 1, "TGET имя значение")
+                return boolText(contains(t, args[0]))</span>
+        case "TISCOMPLETE":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "TISCOMPLETE имя")
+                return boolText(isComplete(t))</span>
+        case "TISFULL":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "TISFULL имя")
+                return boolText(isFull(t))</span>
+        case "TDRAW":<span class="cov8" title="1">
+                common.NeedArgs(args, 0, "TDRAW имя")
+                return drawUpright(t)</span>
+        }
+        <span class="cov8" title="1">common.Fail("неизвестная команда " + cmd)
+        return ""</span>
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">/* Пакет tree — Complete Binary Tree (команды на букву T).
+
+левый потомок в ячейке 2*i+1
+правый потомок в ячейке 2*i+2
+родитель в ячейке (i-1)/2 */
+
+package tree
+
+import (
+        "strconv"
+        "strings"
+
+        "dbms-go/core/common"
+)
+
+const empty = "#" // пустая ячейка
+
+type TNode struct {
+        value string
+        left  *TNode
+        right *TNode
+}
+
+type Tree struct {
+        root *TNode
+}
+
+// Узел в ячейке i (или nil)
+func nodeAt(t *Tree, i int) *TNode <span class="cov8" title="1">{
+        if i == 0 </span><span class="cov8" title="1">{
+                return t.root
+        }</span>
+        <span class="cov8" title="1">parent := nodeAt(t, (i-1)/2)
+        if parent == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">if i%2 == 1 </span><span class="cov8" title="1">{
+                return parent.left
+        }</span>
+        <span class="cov8" title="1">return parent.right</span>
+}
+
+func has(t *Tree, i int) bool <span class="cov8" title="1">{
+        return nodeAt(t, i) != nil
+}</span>
+
+// Самый большой номер узла в поддереве
+func lastIndex(node *TNode, i int) int <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return -1
+        }</span>
+        <span class="cov8" title="1">best := i
+        if l := lastIndex(node.left, 2*i+1); l &gt; best </span><span class="cov8" title="1">{
+                best = l
+        }</span>
+        <span class="cov8" title="1">if r := lastIndex(node.right, 2*i+2); r &gt; best </span><span class="cov8" title="1">{
+                best = r
+        }</span>
+        <span class="cov8" title="1">return best</span>
+}
+
+func count(t *Tree) int <span class="cov8" title="1">{
+        return lastIndex(t.root, 0) + 1
+}</span>
+
+// новый узел на место с номером i
+func attach(t *Tree, i int, value string) <span class="cov8" title="1">{
+        node := &amp;TNode{value: value}
+        if i == 0 </span><span class="cov8" title="1">{
+                t.root = node
+        }</span> else<span class="cov8" title="1"> if i%2 == 1 </span><span class="cov8" title="1">{
+                nodeAt(t, (i-1)/2).left = node
+        }</span> else<span class="cov8" title="1"> {
+                nodeAt(t, (i-1)/2).right = node
+        }</span>
+}
+
+// Вставка в первую свободную ячейку (по уровням, слева направо)
+func insert(t *Tree, value string) <span class="cov8" title="1">{
+        if value == empty </span><span class="cov8" title="1">{
+                common.Fail("значение '#' занято под пустые ячейки")
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt;= count(t); i++ </span><span class="cov8" title="1">{
+                if !has(t, i) &amp;&amp; (i == 0 || has(t, (i-1)/2)) </span><span class="cov8" title="1">{
+                        attach(t, i, value)
+                        return
+                }</span>
+        }
+}
+
+// Вставка на конкретное место
+func insertAt(t *Tree, index int, value string) <span class="cov8" title="1">{
+        if value == empty </span><span class="cov8" title="1">{
+                common.Fail("значение '#' занято под пустые ячейки")
+        }</span>
+        <span class="cov8" title="1">if has(t, index) </span><span class="cov8" title="1">{
+                common.Fail("ячейка " + strconv.Itoa(index) + " уже занята")
+        }</span>
+        <span class="cov8" title="1">if index &gt; 0 &amp;&amp; !has(t, (index-1)/2) </span><span class="cov8" title="1">{
+                common.Fail("у ячейки " + strconv.Itoa(index) + " нет родителя")
+        }</span>
+        <span class="cov8" title="1">attach(t, index, value)</span>
+}
+
+// O(n)
+func contains(t *Tree, value string) bool <span class="cov8" title="1">{
+        for i := 0; i &lt; count(t); i++ </span><span class="cov8" title="1">{
+                if has(t, i) &amp;&amp; nodeAt(t, i).value == value </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+func isComplete(t *Tree) bool <span class="cov8" title="1">{
+        emptySeen := false
+        for i := 0; i &lt; count(t); i++ </span><span class="cov8" title="1">{
+                if !has(t, i) </span><span class="cov8" title="1">{
+                        emptySeen = true
+                }</span> else<span class="cov8" title="1"> if emptySeen </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+        <span class="cov8" title="1">return true</span>
+}
+
+func isFull(t *Tree) bool <span class="cov8" title="1">{
+        for i := 0; i &lt; count(t); i++ </span><span class="cov8" title="1">{
+                if has(t, i) &amp;&amp; has(t, 2*i+1) != has(t, 2*i+2) </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+        <span class="cov8" title="1">return true</span>
+}
+
+// Рисуем дерево
+func drawUpright(t *Tree) string <span class="cov8" title="1">{
+        if !has(t, 0) </span><span class="cov8" title="1">{
+                return "(пусто)"
+        }</span>
+        <span class="cov8" title="1">height := 0 // число уровней
+        for (1&lt;&lt;height)-1 &lt; count(t) </span><span class="cov8" title="1">{
+                height++
+        }</span>
+        <span class="cov8" title="1">width := 1 // ширина самого длинного значения
+        for i := 0; i &lt; count(t); i++ </span><span class="cov8" title="1">{
+                if has(t, i) &amp;&amp; len(nodeAt(t, i).value) &gt; width </span><span class="cov8" title="1">{
+                        width = len(nodeAt(t, i).value)
+                }</span>
+        }
+        <span class="cov8" title="1">slot := width + 2
+        lineLen := (1 &lt;&lt; (height - 1)) * slot
+        out := ""
+        for level := 0; level &lt; height; level++ </span><span class="cov8" title="1">{
+                first := (1 &lt;&lt; level) - 1
+                span := 1 &lt;&lt; (height - 1 - level)
+                values := []byte(strings.Repeat(" ", lineLen))
+                branches := []byte(strings.Repeat(" ", lineLen))
+                for j := 0; j &lt; (1 &lt;&lt; level); j++ </span><span class="cov8" title="1">{
+                        i := first + j
+                        if !has(t, i) </span><span class="cov8" title="1">{
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">center := (2*j + 1) * span * slot / 2
+                        v := nodeAt(t, i).value
+                        copy(values[center-len(v)/2:], v)
+                        step := span * slot / 4
+                        if has(t, 2*i+1) </span><span class="cov8" title="1">{
+                                branches[center-step] = '/'
+                        }</span>
+                        <span class="cov8" title="1">if has(t, 2*i+2) </span><span class="cov8" title="1">{
+                                branches[center+step] = '\\'
+                        }</span>
+                }
+                <span class="cov8" title="1">b := strings.TrimRight(string(branches), " ")
+                out += strings.TrimRight(string(values), " ") + "\n"
+                if level+1 &lt; height &amp;&amp; b != "" </span><span class="cov8" title="1">{
+                        out += b + "\n"
+                }</span>
+        }
+        <span class="cov8" title="1">return out</span>
+}
+
+func toString(t *Tree) string <span class="cov8" title="1">{
+        if !has(t, 0) </span><span class="cov8" title="1">{
+                return "(пусто)"
+        }</span>
+        <span class="cov8" title="1">return t.root.value + " [0]\n\n" + drawUpright(t) + "По уровням: " + toText(t)</span>
+}
+
+// Для файла: ячейки по порядку, # — пусто
+func toText(t *Tree) string <span class="cov8" title="1">{
+        items := []string{}
+        for i := 0; i &lt; count(t); i++ </span><span class="cov8" title="1">{
+                if has(t, i) </span><span class="cov8" title="1">{
+                        items = append(items, nodeAt(t, i).value)
+                }</span> else<span class="cov8" title="1"> {
+                        items = append(items, empty)
+                }</span>
+        }
+        <span class="cov8" title="1">return strings.Join(items, " ")</span>
+}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">// main.go — главный файл Go-версии.
+
+// Запуск:  ./dbms --file file.data --query 'SPUSH mystack item'
+
+package main
+
+import (
+        "bufio" // чтение файла
+        "flag"  //разбор аргументов
+        "fmt"
+        "os" //открыть/записать файл
+        "sort"
+        "strings"
+
+        "dbms-go/core/array"
+        "dbms-go/core/common"
+        "dbms-go/core/dlist"
+        "dbms-go/core/flist"
+        "dbms-go/core/hash"
+        "dbms-go/core/queue"
+        "dbms-go/core/stack"
+        "dbms-go/core/tree"
+)
+
+// Все структуры хранятся по именам: имя -&gt; структура
+var arrays = map[string]*array.Array{}
+var flists = map[string]*flist.FList{}
+var dlists = map[string]*dlist.DList{}
+var stacks = map[string]*stack.Stack{}
+var queues = map[string]*queue.Queue{}
+var trees = map[string]*tree.Tree{}
+var hashes = map[string]*hash.Hash{}
+
+// Какого типа структура с таким именем
+func typeOf(name string) string <span class="cov8" title="1">{
+        if arrays[name] != nil </span><span class="cov8" title="1">{
+                return "ARRAY"
+        }</span>
+        <span class="cov8" title="1">if flists[name] != nil </span><span class="cov8" title="1">{
+                return "FLIST"
+        }</span>
+        <span class="cov8" title="1">if dlists[name] != nil </span><span class="cov8" title="1">{
+                return "DLIST"
+        }</span>
+        <span class="cov8" title="1">if stacks[name] != nil </span><span class="cov8" title="1">{
+                return "STACK"
+        }</span>
+        <span class="cov8" title="1">if queues[name] != nil </span><span class="cov8" title="1">{
+                return "QUEUE"
+        }</span>
+        <span class="cov8" title="1">if trees[name] != nil </span><span class="cov8" title="1">{
+                return "TREE"
+        }</span>
+        <span class="cov8" title="1">if hashes[name] != nil </span><span class="cov8" title="1">{
+                return "HASH"
+        }</span>
+        <span class="cov8" title="1">return ""</span>
+}
+
+// Работа с файлом
+
+func loadFile(fileName string) <span class="cov8" title="1">{
+        file, err := os.Open(fileName)
+        if err != nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        scanner := bufio.NewScanner(file)
+        for scanner.Scan() </span><span class="cov8" title="1">{
+                w := strings.Fields(scanner.Text()) // w[0] — тип, w[1] — имя
+                if len(w) &lt; 2 </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">name := w[1]
+                switch w[0] </span>{
+                case "ARRAY":<span class="cov8" title="1">
+                        arrays[name] = &amp;array.Array{}
+                        array.Load(arrays[name], w[2:])</span>
+                case "FLIST":<span class="cov8" title="1">
+                        flists[name] = &amp;flist.FList{}
+                        flist.Load(flists[name], w[2:])</span>
+                case "DLIST":<span class="cov8" title="1">
+                        dlists[name] = &amp;dlist.DList{}
+                        dlist.Load(dlists[name], w[2:])</span>
+                case "STACK":<span class="cov8" title="1">
+                        stacks[name] = &amp;stack.Stack{}
+                        stack.Load(stacks[name], w[2:])</span>
+                case "QUEUE":<span class="cov8" title="1">
+                        queues[name] = &amp;queue.Queue{}
+                        queue.Load(queues[name], w[2:])</span>
+                case "TREE":<span class="cov8" title="1">
+                        trees[name] = &amp;tree.Tree{}
+                        tree.Load(trees[name], w[2:])</span>
+                case "HASH":<span class="cov8" title="1">
+                        hashes[name] = &amp;hash.Hash{}
+                        hash.Load(hashes[name], w[2:])</span>
+                }
+        }
+}
+
+// "ТИП имя элементы"
+func makeLine(typeName, name, data string) string <span class="cov8" title="1">{
+        if data == "" </span><span class="cov8" title="1">{
+                return typeName + " " + name + "\n"
+        }</span>
+        <span class="cov8" title="1">return typeName + " " + name + " " + data + "\n"</span>
+}
+
+// Всё содержимое базы в виде текста (точто запишется в файл)
+func allToText() string <span class="cov8" title="1">{
+        lines := []string{}
+        for name, a := range arrays </span><span class="cov8" title="1">{
+                lines = append(lines, makeLine("ARRAY", name, array.ToText(a)))
+        }</span>
+        <span class="cov8" title="1">for name, f := range flists </span><span class="cov8" title="1">{
+                lines = append(lines, makeLine("FLIST", name, flist.ToText(f)))
+        }</span>
+        <span class="cov8" title="1">for name, d := range dlists </span><span class="cov8" title="1">{
+                lines = append(lines, makeLine("DLIST", name, dlist.ToText(d)))
+        }</span>
+        <span class="cov8" title="1">for name, s := range stacks </span><span class="cov8" title="1">{
+                lines = append(lines, makeLine("STACK", name, stack.ToText(s)))
+        }</span>
+        <span class="cov8" title="1">for name, q := range queues </span><span class="cov8" title="1">{
+                lines = append(lines, makeLine("QUEUE", name, queue.ToText(q)))
+        }</span>
+        <span class="cov8" title="1">for name, t := range trees </span><span class="cov8" title="1">{
+                lines = append(lines, makeLine("TREE", name, tree.ToText(t)))
+        }</span>
+        <span class="cov8" title="1">for name, h := range hashes </span><span class="cov8" title="1">{
+                lines = append(lines, makeLine("HASH", name, hash.ToText(h)))
+        }</span>
+        // Словарь в Go обходится в случайном порядке — сортируем строки,
+
+        // чтобы файл всегда выглядел одинаково
+        <span class="cov8" title="1">sort.Strings(lines)
+        return strings.Join(lines, "")</span>
+}
+
+func saveFile(fileName string) <span class="cov8" title="1">{
+        os.WriteFile(fileName, []byte(allToText()), 0644)
+}</span>
+
+// Выполнение команды
+
+func runCommand(query string) string <span class="cov8" title="1">{
+        words := strings.Fields(query)
+        if len(words) &lt; 2 </span><span class="cov8" title="1">{
+                common.Fail("запрос должен быть: КОМАНДА имя [аргументы]")
+        }</span>
+        <span class="cov8" title="1">cmd := strings.ToUpper(words[0]) //  SPUSH
+        name := words[1]                 // имя
+        args := words[2:]                // аргументы
+        typeName := typeOf(name)         // есть ли  такая структура
+
+        if cmd == "ISMEMBER" </span><span class="cov8" title="1">{
+                cmd = "TGET"
+        }</span>
+
+        // PRINT — для любой структуры
+        <span class="cov8" title="1">if cmd == "PRINT" </span><span class="cov8" title="1">{
+                common.NeedArgs(args, 0, "PRINT имя")
+                switch typeName </span>{
+                case "ARRAY":<span class="cov8" title="1">
+                        return array.Print(arrays[name])</span>
+                case "FLIST":<span class="cov8" title="1">
+                        return flist.Print(flists[name])</span>
+                case "DLIST":<span class="cov8" title="1">
+                        return dlist.Print(dlists[name])</span>
+                case "STACK":<span class="cov8" title="1">
+                        return stack.Print(stacks[name])</span>
+                case "QUEUE":<span class="cov8" title="1">
+                        return queue.Print(queues[name])</span>
+                case "TREE":<span class="cov8" title="1">
+                        return tree.Print(trees[name])</span>
+                case "HASH":<span class="cov8" title="1">
+                        return hash.Print(hashes[name])</span>
+                }
+                <span class="cov8" title="1">common.Fail("структура '" + name + "' не найдена")</span>
+        }
+
+        // Первая буква команды
+        <span class="cov8" title="1">cmdType := ""
+        switch cmd[0] </span>{
+        case 'M':<span class="cov8" title="1">
+                cmdType = "ARRAY"</span>
+        case 'F':<span class="cov8" title="1">
+                cmdType = "FLIST"</span>
+        case 'L':<span class="cov8" title="1">
+                cmdType = "DLIST"</span>
+        case 'S':<span class="cov8" title="1">
+                cmdType = "STACK"</span>
+        case 'Q':<span class="cov8" title="1">
+                cmdType = "QUEUE"</span>
+        case 'T':<span class="cov8" title="1">
+                cmdType = "TREE"</span>
+        case 'H':<span class="cov8" title="1">
+                cmdType = "HASH"</span>
+        default:<span class="cov0" title="0">
+                common.Fail("неизвестная команда " + cmd)</span>
+        }
+
+        <span class="cov8" title="1">if typeName == "" </span><span class="cov8" title="1">{
+
+                adds := strings.Contains(cmd, "PUSH") || strings.Contains(cmd, "INSERT") || cmd == "MCREATE" || cmd == "HCREATE" || cmd == "HSET"
+                if !adds </span><span class="cov8" title="1">{
+                        common.Fail("структура '" + name + "' не найдена")
+                }</span>
+        } else<span class="cov8" title="1"> if typeName != cmdType </span><span class="cov8" title="1">{
+                common.Fail("'" + name + "' имеет тип " + typeName + ", команда " + cmd + " к нему не подходит")
+        }</span> else<span class="cov8" title="1"> if cmd == "MCREATE" || cmd == "HCREATE" </span><span class="cov8" title="1">{
+                common.Fail("структура '" + name + "' уже существует")
+        }</span>
+
+        // Передаём команду нужной структуре
+        <span class="cov8" title="1">switch cmdType </span>{
+        case "ARRAY":<span class="cov8" title="1">
+                if arrays[name] == nil </span><span class="cov8" title="1">{
+                        arrays[name] = &amp;array.Array{}
+                }</span>
+                <span class="cov8" title="1">return array.Command(arrays[name], cmd, args)</span>
+        case "FLIST":<span class="cov8" title="1">
+                if flists[name] == nil </span><span class="cov8" title="1">{
+                        flists[name] = &amp;flist.FList{}
+                }</span>
+                <span class="cov8" title="1">return flist.Command(flists[name], cmd, args)</span>
+        case "DLIST":<span class="cov8" title="1">
+                if dlists[name] == nil </span><span class="cov8" title="1">{
+                        dlists[name] = &amp;dlist.DList{}
+                }</span>
+                <span class="cov8" title="1">return dlist.Command(dlists[name], cmd, args)</span>
+        case "STACK":<span class="cov8" title="1">
+                if stacks[name] == nil </span><span class="cov8" title="1">{
+                        stacks[name] = &amp;stack.Stack{}
+                }</span>
+                <span class="cov8" title="1">return stack.Command(stacks[name], cmd, args)</span>
+        case "QUEUE":<span class="cov8" title="1">
+                if queues[name] == nil </span><span class="cov8" title="1">{
+                        queues[name] = &amp;queue.Queue{}
+                }</span>
+                <span class="cov8" title="1">return queue.Command(queues[name], cmd, args)</span>
+        case "TREE":<span class="cov8" title="1">
+                if trees[name] == nil </span><span class="cov8" title="1">{
+                        trees[name] = &amp;tree.Tree{}
+                }</span>
+                <span class="cov8" title="1">return tree.Command(trees[name], cmd, args)</span>
+        default:<span class="cov8" title="1"> // HASH
+                if hashes[name] == nil </span><span class="cov8" title="1">{
+                        hashes[name] = &amp;hash.Hash{}
+                }</span>
+                <span class="cov8" title="1">return hash.Command(hashes[name], cmd, args)</span>
+        }
+}
+
+func main() <span class="cov0" title="0">{
+        fileName := flag.String("file", "", "файл с данными")
+        query := flag.String("query", "", "запрос, например 'SPUSH mystack item'")
+        flag.Parse()
+
+        if *fileName == "" || *query == "" </span><span class="cov0" title="0">{
+                fmt.Println("Запуск: ./dbms --file file.data --query 'SPUSH mystack item'")
+                os.Exit(1)
+        }</span>
+
+        <span class="cov0" title="0">loadFile(*fileName)
+        before := allToText() // как было до команды
+        answer := runCommand(*query)
+        if allToText() != before </span><span class="cov0" title="0">{ // записываем файлтолько если что-то изменилось
+                saveFile(*fileName)
+        }</span>
+        <span class="cov0" title="0">fmt.Println(answer)</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

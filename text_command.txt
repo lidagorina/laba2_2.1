@@ -1,0 +1,64 @@
+# text_command.txt — команды для тестов, покрытия, benchmark и линтеров.
+
+
+set -v
+
+# 1. Сборка C++ (с покрытием)
+cmake -S . -B build -DCOVERAGE=ON
+cmake --build build
+
+# 2. Тесты C++ 
+cd build
+
+# старые данные покрытия удаляем, чтобы отчёт был только по этому запуску
+find . -name '*.gcda' -delete
+
+./boost_tests --log_level=test_suite
+#   внизу: *** No errors detected
+
+./gtest_tests
+#   внизу: [  PASSED  ] 81 tests.
+
+./catch_tests
+#   внизу: All tests passed (250 assertions in 81 test cases)
+
+# все три сразу
+ctest
+#   внизу: 100% tests passed
+
+# 3. Покрытие C++ (HTML-отчёт) 
+gcovr -r .. --filter '../core/' --html-details ../coverage/index.html --print-summary
+#   lines: 99%, functions: 100%
+#   если ошибка, добавить: --gcov-executable "xcrun llvm-cov gcov"
+open ../coverage/index.html
+
+# 4. Benchmark C++
+./catch_tests '[!benchmark]'
+#   кавычки только одинарные
+
+cd ..
+
+# 5. Тесты Go
+cd dbms-go
+go get github.com/stretchr/testify
+go build -o dbms .
+
+go test ./... -v
+#   каждый тест по имени, в конце ok для каждого пакета
+
+go test ./... -cover
+#   core/* — 100%, main — 90.2%
+
+# 6. Покрытие Go (HTML-отчёт) 
+go test ./... -coverprofile=coverage.out
+go tool cover -func=coverage.out
+go tool cover -html=coverage.out -o coverage.html
+open coverage.html
+
+# 7. Benchmark Go 
+go test ./... -bench . -run xxx
+
+# 8. Линтеры
+go vet ./... && echo "go vet: ошибок нет"
+cd ..
+/opt/homebrew/opt/llvm/bin/clang-tidy core/*.cpp UI/main.cpp -- -std=c++14 -Icore
