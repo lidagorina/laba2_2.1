@@ -11,8 +11,8 @@
 
 struct TNode {
     string value;
-    TNode* left = nullptr;   // левый потомок
-    TNode* right = nullptr;  // правый потомок
+    TNode* left = nullptr;
+    TNode* right = nullptr;
 };
 
 class Tree {

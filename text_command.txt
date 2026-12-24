@@ -29,8 +29,8 @@ ctest
 # 3. Покрытие C++ (HTML-отчёт) 
 gcovr -r .. --filter '../core/' --html-details ../coverage/index.html --print-summary
 #   lines: 99%, functions: 100%
-#   если ошибка, добавить: --gcov-executable "xcrun llvm-cov gcov"
-open ../coverage/index.html
+#   если ошибка, добавить: 
+--gcov-executable "xcrun llvm-cov gcov" open ../coverage/index.html
 
 # 4. Benchmark C++
 ./catch_tests '[!benchmark]'

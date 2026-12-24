@@ -1,4 +1,3 @@
-// array.cpp —  массив
 #include "array.h"
 
 Array::Array() : data(nullptr), size(0), capacity(0) {}
@@ -54,13 +53,11 @@ void Array::insert(int index, const string& value) {
     size++;
 }
 
-// O(1): сразу берём ячейку по номеру
 string Array::get(int index) const {
     checkIndex(index);
     return data[index];
 }
 
-// O(1)
 void Array::set(int index, const string& value) {
     checkIndex(index);
     data[index] = value;

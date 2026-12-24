@@ -1,6 +1,3 @@
-// dlist.cpp — двусвязный список.
-
-
 #include "dlist.h"
 
 DList::DList() : head(nullptr), tail(nullptr), size(0) {}
@@ -13,7 +10,6 @@ int DList::getSize() const {
     return size;
 }
 
-
 DNode* DList::findNode(const string& value) const {
     for (DNode* cur = head; cur != nullptr; cur = cur->next) {
         if (cur->value == value) return cur;
@@ -21,7 +17,6 @@ DNode* DList::findNode(const string& value) const {
     error("элемент - " + value + " - не найден");
 }
 
-// Вставить новый узел сразу после node
 void DList::insertAfterNode(DNode* node, const string& value) {
     DNode* fresh = new DNode;
     fresh->value = value;
@@ -36,7 +31,6 @@ void DList::insertAfterNode(DNode* node, const string& value) {
     size++;
 }
 
-// Убрать узел из списка
 string DList::removeNode(DNode* node) {
     if (node->prev != nullptr) {
         node->prev->next = node->next;
@@ -53,8 +47,6 @@ string DList::removeNode(DNode* node) {
     size--;
     return value;
 }
-
-// Добавление
 
 void DList::pushHead(const string& value) {
     DNode* node = new DNode;
@@ -91,8 +83,6 @@ void DList::insertAfter(const string& target, const string& value) {
     insertAfterNode(findNode(target), value);
 }
 
-// Удаление
-
 string DList::delHead() {
     if (head == nullptr) error("список пуст");
     return removeNode(head);
@@ -119,7 +109,6 @@ string DList::delValue(const string& value) {
     return removeNode(findNode(value));
 }
 
-// Поиск и чтение
 int DList::find(const string& value) const {
     int index = 0;
     for (DNode* cur = head; cur != nullptr; cur = cur->next) {
@@ -150,7 +139,6 @@ string DList::print() const {
     return result;
 }
 
-// Идём с хвоста по ссылкам prev
 string DList::printReverse() const {
     if (tail  == nullptr) return "(пусто)";
     string result;
@@ -179,8 +167,6 @@ void DList::clear() {
     tail = nullptr;
     size = 0;
 }
-
-// Команды
 
 string DList::command(const string& cmd, const vector<string>& args) {
     if (cmd == "LPUSHHEAD") {

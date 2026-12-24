@@ -1,4 +1,3 @@
-// storage.cpp — бинарная сериализация
 #include "storage.h"
 #include <cstdint>
 #include <fstream>
@@ -12,11 +11,10 @@ static void writeNumber(ofstream& file, uint32_t number) {
 
 //прочитать число. она читает из бин файла числа, которые туда записала
 static bool readNumber(ifstream& file, uint32_t& number) {
-    file.read((char*)&number, sizeof(number)); //читает байта из файла прямо в память переменной number
+    file.read((char*)&number, sizeof(number));
     return bool(file);
 }
 
-//сохраняет всю базу в бинарный файл
 void writeBinary(const string& fileName, const vector<vector<string>>& rows) {
     ofstream file(fileName, ios::binary);
     for (const vector<string>& row : rows) {
@@ -28,7 +26,6 @@ void writeBinary(const string& fileName, const vector<vector<string>>& rows) {
     }
 }
 
-// читает бинарный файл обратно в список строк со словами
 vector<vector<string>> readBinary(const string& fileName) {
     vector<vector<string>> rows;
     ifstream file(fileName, ios::binary);

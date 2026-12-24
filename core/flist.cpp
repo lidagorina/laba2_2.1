@@ -1,4 +1,3 @@
-// flist.cpp — односвязный список
 #include "flist.h"
 
 FList::FList() : head(nullptr), tail(nullptr), size(0) {}
@@ -11,7 +10,6 @@ int FList::getSize() const {
     return size;
 }
 
-// Создать новый узел
 static FNode* newNode(const string& value, FNode* next) {
     FNode* node = new FNode;
     node->value = value;
@@ -19,7 +17,6 @@ static FNode* newNode(const string& value, FNode* next) {
     return node;
 }
 
-// Найти узел по значению
 FNode* FList::findNode(const string& value) const {
     for (FNode* cur = head; cur != nullptr; cur = cur->next) {
         if (cur->value == value) return cur;
@@ -27,7 +24,6 @@ FNode* FList::findNode(const string& value) const {
     error("элемент - " + value + " -  не найден");
 }
 
-// Найти узел, который стоит перед node
 FNode* FList::prevOf(FNode* node) const {
     FNode* cur = head;
     while (cur->next != node) {
@@ -36,14 +32,12 @@ FNode* FList::prevOf(FNode* node) const {
     return cur;
 }
 
-// Вставить новый узел сразу после node
 void FList::insertAfterNode(FNode* node, const string& value) {
     node->next = newNode(value, node->next);
     if (node == tail) tail = node->next;
     size++;
 }
 
-// Убрать узел node из списка, удалить его и вернуть значение
 string FList::removeNode(FNode* node) {
     if (node == head) {
         head = node->next;
@@ -58,8 +52,6 @@ string FList::removeNode(FNode* node) {
     size--;
     return value;
 }
-
-// Добавление
 
 void FList::pushHead(const string& value) {
     head = newNode(value, head);
@@ -88,8 +80,6 @@ void FList::insertAfter(const string& target, const string& value) {
     insertAfterNode(findNode(target), value);
 }
 
-//  Удаление 
-
 string FList::delHead() {
     if (head == nullptr) error("список пуст");
     return removeNode(head);
@@ -115,8 +105,6 @@ string FList::delAfter(const string& target) {
 string FList::delValue(const string& value) {
     return removeNode(findNode(value));
 }
-
-// Поиск и чтение 
 
 int FList::find(const string& value) const {
     int index = 0;
@@ -182,7 +170,6 @@ void FList::clear() {
     size = 0;
 }
 
-// Команды
 string FList::command(const string& cmd, const vector<string>& args) {
     if (cmd == "FPUSHHEAD") {
         needArgs(args, 1, "FPUSHHEAD имя значение");

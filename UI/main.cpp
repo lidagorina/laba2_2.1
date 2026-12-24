@@ -1,5 +1,3 @@
-// UI/main.cpp — интерфейс командной строки (главный файл программы)
-
 // Запуск:  ./dbms --file file.data --query 'SPUSH mystack item'
 
 // Формат файла — одна структура на строку:  ТИП имя аргументы
@@ -14,19 +12,16 @@
 #include "../core/queue.h"
 #include "../core/stack.h"
 #include "../core/tree.h"
-#include "../core/hash.h"   // HASH
+#include "../core/hash.h"
 #include "../core/storage.h"
 
-
-// Все структуры хранятся по именам: имя - структура
 map<string, Array> arrays;
 map<string, FList> flists;
 map<string, DList> dlists;
 map<string, Stack> stacks;
 map<string, Queue> queues;
 map<string, Tree> trees;
-map<string, Hash> hashes;   // HASH
-
+map<string, Hash> hashes;
 
 vector<string> split(const string& line) {
     vector<string> words;
@@ -36,13 +31,11 @@ vector<string> split(const string& line) {
     return words;
 }
 
-
 string toUpper(string text) {
     for (char& c : text) c = char(toupper((unsigned char)c));
     return text;
 }
 
-// типа структура с таким именем
 string typeOf(const string& name) {
     if (arrays.count(name)) return "ARRAY";
     if (flists.count(name)) return "FLIST";
@@ -50,18 +43,15 @@ string typeOf(const string& name) {
     if (stacks.count(name)) return "STACK";
     if (queues.count(name)) return "QUEUE";
     if (trees.count(name)) return "TREE";
-    if (hashes.count(name)) return "HASH";   // HASH
+    if (hashes.count(name)) return "HASH";
     return "";
 }
-
-// Работа с файлом
 
 // Файл .bin — бинарный формат, иначе текстовый
 bool isBinary(const string& fileName) {
     return fileName.size() > 4 && fileName.substr(fileName.size() - 4) == ".bin";
 }
 
-// Одна строка базы: w[0] — тип, w[1] — имя, дальше элементы
 void loadRow(const vector<string>& w) {
     if (w.size() < 2) return;
     const string& type = w[0];
@@ -86,7 +76,7 @@ void loadRow(const vector<string>& w) {
     } else if (type == "TREE") {
         Tree& t = trees[name];
         t.load(vector<string>(w.begin() + 2, w.end()));
-    } else if (type == "HASH") {   // HASH
+    } else if (type == "HASH") {
         Hash& h = hashes[name];
         // пары ключ-значение идут подряд: key value key value ...
         for (size_t i = 2; i + 1 < w.size(); i += 2) {
@@ -105,12 +95,10 @@ void loadFile(const string& fileName) {
     while (getline(file, line)) loadRow(split(line));
 }
 
-// строка в файл: "ТИП имя элементы"
 string makeLine(const string& type, const string& name, const string& data) {
     if (data.empty()) return type + " " + name + "\n";
     return type + " " + name + " " + data + "\n";
 }
-
 
 string allToText() {
     string text;
@@ -120,7 +108,7 @@ string allToText() {
     for (auto& it : stacks) text += makeLine("STACK", it.first, it.second.toText());
     for (auto& it : queues) text += makeLine("QUEUE", it.first, it.second.toText());
     for (auto& it : trees) text += makeLine("TREE", it.first, it.second.toText());
-    for (auto& it : hashes) text += makeLine("HASH", it.first, it.second.toText());  // HASH
+    for (auto& it : hashes) text += makeLine("HASH", it.first, it.second.toText());
     return text;
 }
 
@@ -137,19 +125,15 @@ void saveFile(const string& fileName) {
     file << allToText();
 }
 
-
-
-// Выполнение команды
-
 string runCommand(const string& query) {
     vector<string> words = split(query);
     if (words.size() < 2) error("запрос должен быть: КОМАНДА имя [аргументы]");
 
-    string cmd = toUpper(words[0]);              // например SPUSH
-    if (cmd == "ISMEMBER") cmd = "TGET";         // примере из методички
-    string name = words[1];                      // имя
-    vector<string> args(words.begin() + 2, words.end());  // аргументы
-    string type = typeOf(name);                  // есть ли такая структура
+    string cmd = toUpper(words[0]);
+    if (cmd == "ISMEMBER") cmd = "TGET";         // как в примере из методички
+    string name = words[1];
+    vector<string> args(words.begin() + 2, words.end());
+    string type = typeOf(name);
 
     if (cmd == "PRINT") {
         needArgs(args, 0, "PRINT имя");
@@ -159,10 +143,9 @@ string runCommand(const string& query) {
         if (type == "STACK") return stacks[name].print();
         if (type == "QUEUE") return queues[name].print();
         if (type == "TREE") return trees[name].print();
-        if (type == "HASH") return hashes[name].print();   // HASH
+        if (type == "HASH") return hashes[name].print();
         error("структура " + name + " не найдена");
     }
-
 
     string cmdType;
     switch (cmd[0]) {
@@ -172,21 +155,20 @@ string runCommand(const string& query) {
         case 'S': cmdType = "STACK"; break;
         case 'Q': cmdType = "QUEUE"; break;
         case 'T': cmdType = "TREE"; break;
-        case 'H': cmdType = "HASH"; break;    // HASH
+        case 'H': cmdType = "HASH"; break;
         default: error("неизвестная команда " + cmd);
     }
 
     if (type == "") {
         bool adds = cmd.find("PUSH") != string::npos ||
                     cmd.find("INSERT") != string::npos ||
-                    cmd == "MCREATE" || cmd == "HCREATE" || cmd == "HSET";   // HASH
+                    cmd == "MCREATE" || cmd == "HCREATE" || cmd == "HSET";
         if (!adds) error("структура - " + name + "- не найдена");
     } else if (type != cmdType) {
         error("имя - " + name + " имеет тип " + type + " команда " + cmd + " к нему не подходит");
-    } else if (cmd == "MCREATE" || cmd == "HCREATE") {   // HASH
+    } else if (cmd == "MCREATE" || cmd == "HCREATE") {
         error("структура - " + name + " - уже существует");
     }
-
 
     if (cmdType == "ARRAY") return arrays[name].command(cmd, args);
     if (cmdType == "FLIST") return flists[name].command(cmd, args);
@@ -194,10 +176,8 @@ string runCommand(const string& query) {
     if (cmdType == "STACK") return stacks[name].command(cmd, args);
     if (cmdType == "QUEUE") return queues[name].command(cmd, args);
     if (cmdType == "TREE")  return trees[name].command(cmd, args);
-    return hashes[name].command(cmd, args);   // HASH
+    return hashes[name].command(cmd, args);
 }
-
-
 
 int main(int argc, char* argv[]) {
     string fileName;
@@ -214,10 +194,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-
-
     loadFile(fileName);
-    string before = allToText();       // как было до команды
+    string before = allToText();
     string answer = runCommand(query);
     if (allToText() != before) {       // записываем файл, только если что-то изменилось
         saveFile(fileName);

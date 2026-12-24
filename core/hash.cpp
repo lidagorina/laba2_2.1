@@ -10,7 +10,6 @@ int Hash::getCapacity() const {
     return capacity;
 }
 
-
 static int hashFunc(const string& key, int capacity) {
     unsigned long long h = 0;
     for (char c : key) {
@@ -56,7 +55,6 @@ HNode* Hash::findNode(const string& key) const {
     return nullptr;
 }
 
-
 void Hash::set(const string& key, const string& value) {
     if(key.empty()) error ("ключ не может быть пустым");
 
@@ -77,8 +75,6 @@ void Hash::set(const string& key, const string& value) {
     node->next = buckets[idx];
     buckets[idx] = node;
     size++;
-
-
 
 }
 
@@ -128,14 +124,12 @@ string Hash::remove(const string& key) {
 
     error("ключ " + key +" не найден");
 
-    
 }  
 
 int Hash::getSize() const {
     return size;
 }                                 
 
-// Для экрана: {a: 1, b: 2}
 string Hash::print() const {
     string result = "{";
     bool first = true;
@@ -164,8 +158,7 @@ string Hash::toText() const {
         }
     }
     return result;
-} // для файла:   a 1 b 2
-
+}
 
 void Hash::clear() {
     if (buckets != nullptr) {
@@ -182,7 +175,7 @@ void Hash::clear() {
     buckets = nullptr;
     capacity = 0;
     size = 0;
-}       // освободить память
+}
 
 string Hash::command(const string& cmd, const vector<string>& args) {
     if (cmd == "HCREATE") {

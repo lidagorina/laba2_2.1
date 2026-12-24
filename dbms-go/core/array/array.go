@@ -1,5 +1,3 @@
-// array —  массив (команды на букву M)
-
 package array
 
 import (
@@ -15,7 +13,6 @@ type Array struct {
 	size int
 }
 
-// Увеличить память
 func grow(a *Array) {
 	newCapacity := len(a.data) * 2
 	if newCapacity == 0 {
@@ -58,13 +55,11 @@ func insert(a *Array, index int, value string) {
 	a.size++
 }
 
-// O(1)
 func get(a *Array, index int) string {
 	checkIndex(a, index)
 	return a.data[index]
 }
 
-// O(1)
 func set(a *Array, index int, value string) {
 	checkIndex(a, index)
 	a.data[index] = value

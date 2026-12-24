@@ -6,7 +6,6 @@ import (
 	"dbms-go/core/common"
 )
 
-// заполнить структуру элементами из файла
 func Load(list *FList, items []string) {
 	for _, item := range items {
 		pushTail(list, item)

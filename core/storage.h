@@ -1,4 +1,3 @@
-// storage.h — бинарная сериализация (файл .bin)
 #ifndef STORAGE_H
 #define STORAGE_H
 

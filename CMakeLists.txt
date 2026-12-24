@@ -15,7 +15,6 @@ endif()
 
 enable_testing()
 
-# Библиотека с кодом (чтобы её могли линковать) 
 add_library(dbms_core STATIC
     core/array.cpp
     core/flist.cpp
@@ -29,12 +28,10 @@ add_library(dbms_core STATIC
 target_include_directories(dbms_core PUBLIC core)
 target_compile_options(dbms_core PRIVATE -Wall -Wextra)
 
-# --- Основная программа ---
 add_executable(dbms UI/main.cpp)
 target_link_libraries(dbms PRIVATE dbms_core)
 target_compile_options(dbms PRIVATE -Wall -Wextra)
 
-# Boost.Test
 find_package(Boost REQUIRED COMPONENTS unit_test_framework)
 
 add_executable(boost_tests
@@ -55,7 +52,6 @@ target_compile_options(boost_tests PRIVATE -Wall -Wextra)
 
 add_test(NAME BoostTests COMMAND boost_tests)
 
-# Google Test
 include(FetchContent)
 FetchContent_Declare(
     googletest
@@ -83,7 +79,6 @@ target_compile_options(gtest_tests PRIVATE -Wall -Wextra)
 include(GoogleTest)
 gtest_discover_tests(gtest_tests)
 
-# Catch2 (тесты + benchmark)
 find_package(Catch2 3 REQUIRED)
 
 add_executable(catch_tests

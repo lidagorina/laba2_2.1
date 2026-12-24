@@ -1,4 +1,3 @@
-// stack.cpp — стек на связном списке
 #include "stack.h"
 
 Stack::Stack() : top(nullptr) {}
@@ -11,7 +10,6 @@ bool Stack::isEmpty() const {
     return top == nullptr;
 }
 
-// O(1): новый узел становится вершиной, а старая вершина — под ним
 void Stack::push(const string& value) {
     SNode* node = new SNode;
     node->value = value;
@@ -19,7 +17,6 @@ void Stack::push(const string& value) {
     top = node;
 }
 
-// O(1): снимаем вершину, следующий узел становится новой вершиной
 string Stack::pop() {
     if (top == nullptr) error("стек пуст");
     SNode* old = top;

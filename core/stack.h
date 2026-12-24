@@ -1,5 +1,3 @@
-// stack.h — стек (команды на букву S).
-
 #ifndef STACK_H
 #define STACK_H
 
@@ -15,18 +13,18 @@ public:
     Stack();
     ~Stack();
 
-    void push(const string& value);  // положить наверх
-    string pop();                    // снять верхний
+    void push(const string& value);
+    string pop();
     bool isEmpty() const;
 
     string print() const;
-    string toText() const;  // для файла: от вершины ко дну
+    string toText() const;
     void clear();
 
     string command(const string& cmd, const vector<string>& args);
 
 private:
-    SNode* top;  // верхний элемент
+    SNode* top;
 };
 
 #endif

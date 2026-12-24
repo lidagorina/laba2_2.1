@@ -1,5 +1,3 @@
-// flist — односвязный список (команды на букву F)
-
 package flist
 
 import (
@@ -8,20 +6,17 @@ import (
 	"dbms-go/core/common"
 )
 
-// значение + ссылка на след узел
 type FNode struct {
 	value string
 	next  *FNode
 }
 
-// первый узел, последний узел, количество
 type FList struct {
 	head *FNode
 	tail *FNode
 	size int
 }
 
-// Найти узел по значению
 func findNode(list *FList, value string) *FNode {
 	for cur := list.head; cur != nil; cur = cur.next {
 		if cur.value == value {
@@ -41,7 +36,6 @@ func prevOf(list *FList, node *FNode) *FNode {
 	return cur
 }
 
-// Вставить новый узел сразу после node
 func insertAfterNode(list *FList, node *FNode, value string) {
 	node.next = &FNode{value: value, next: node.next}
 	if node == list.tail {
@@ -66,8 +60,6 @@ func removeNode(list *FList, node *FNode) string {
 	list.size--
 	return node.value
 }
-
-// Добавление
 
 func pushHead(list *FList, value string) {
 	list.head = &FNode{value: value, next: list.head}
@@ -97,8 +89,6 @@ func insertBefore(list *FList, target, value string) {
 func insertAfter(list *FList, target, value string) {
 	insertAfterNode(list, findNode(list, target), value)
 }
-
-// Удаление
 
 func delHead(list *FList) string {
 	if list.head == nil {
@@ -133,8 +123,6 @@ func delAfter(list *FList, target string) string {
 func delValue(list *FList, value string) string {
 	return removeNode(list, findNode(list, value))
 }
-
-// Поиск и чтение
 
 func find(list *FList, value string) int {
 	index := 0

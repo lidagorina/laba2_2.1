@@ -1,5 +1,3 @@
-// Пакет queue — очередь (команды на букву Q).
-
 package queue
 
 import (
@@ -12,11 +10,10 @@ type QNode struct {
 }
 
 type Queue struct {
-	head *QNode // начало очереди — отсюда забираем
-	tail *QNode // конец очереди — сюда добавляем
+	head *QNode
+	tail *QNode
 }
 
-// O(1): новый узел цепляем за последний
 func push(q *Queue, value string) {
 	node := &QNode{value: value}
 	if q.tail == nil {
@@ -27,7 +24,6 @@ func push(q *Queue, value string) {
 	q.tail = node
 }
 
-// O(1): забираем первый узел
 func pop(q *Queue) string {
 	if q.head == nil {
 		common.Fail("очередь пуста")
@@ -54,7 +50,6 @@ func toString(q *Queue) string {
 	return result + " <- конец"
 }
 
-// Для файла
 func toText(q *Queue) string {
 	result := ""
 	for cur := q.head; cur != nil; cur = cur.next {

@@ -1,6 +1,3 @@
-// dlist — двусвязный список (команды на букву L)
-
-// искать его с начала не нужно (O(1) вместо O(n)).
 package dlist
 
 import (
@@ -9,7 +6,6 @@ import (
 	"dbms-go/core/common"
 )
 
-// DNode — узел: значение + ссылка на след и на пред узел
 type DNode struct {
 	value string
 	next  *DNode
@@ -32,7 +28,6 @@ func findNode(list *DList, value string) *DNode {
 	return nil
 }
 
-// Вставить новый узел сразу после node
 func insertAfterNode(list *DList, node *DNode, value string) {
 	fresh := &DNode{value: value, prev: node, next: node.next}
 	if node.next != nil {
@@ -44,7 +39,6 @@ func insertAfterNode(list *DList, node *DNode, value string) {
 	list.size++
 }
 
-// Убрать узел
 func removeNode(list *DList, node *DNode) string {
 	if node.prev != nil {
 		node.prev.next = node.next
@@ -59,8 +53,6 @@ func removeNode(list *DList, node *DNode) string {
 	list.size--
 	return node.value
 }
-
-// Добавление
 
 func pushHead(list *DList, value string) {
 	node := &DNode{value: value, next: list.head}
@@ -93,8 +85,6 @@ func insertBefore(list *DList, target, value string) {
 func insertAfter(list *DList, target, value string) {
 	insertAfterNode(list, findNode(list, target), value)
 }
-
-// Удаление
 
 func delHead(list *DList) string {
 	if list.head == nil {
@@ -129,8 +119,6 @@ func delAfter(list *DList, target string) string {
 func delValue(list *DList, value string) string {
 	return removeNode(list, findNode(list, value))
 }
-
-// Поиск и чтение
 
 func find(list *DList, value string) int {
 	index := 0
@@ -168,7 +156,6 @@ func toString(list *DList) string {
 	return result
 }
 
-// Идём с хвоста по ссылкам prev
 func printReverse(list *DList) string {
 	if list.tail == nil {
 		return "(пусто)"

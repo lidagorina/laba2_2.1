@@ -4,8 +4,8 @@
 #include "common.h"
 
 struct HNode {
-    string key; // по нему ищем элемент
-    string value; // то, что хранится под этим ключом
+    string key;
+    string value;
     HNode* next = nullptr;
 };
 
@@ -14,23 +14,23 @@ public:
     Hash();
     ~Hash();
 
-    void set(const string& key, const string& value);  // добавить/заменить
-    string get(const string& key) const;               // получить по ключу
-    bool contains(const string& key) const;            // есть ли ключ
-    string remove(const string& key);                  // удалить по ключу
-    int getSize() const;                               // число элементов
-    int getCapacity() const;                           // число корзин
+    void set(const string& key, const string& value);
+    string get(const string& key) const;
+    bool contains(const string& key) const;
+    string remove(const string& key);
+    int getSize() const;
+    int getCapacity() const;
 
-    string print() const;   // для экрана:  {a: 1, b: 2}
-    string toText() const;  // для файла:   a 1 b 2
-    void clear();           // освободить память
+    string print() const;
+    string toText() const;
+    void clear();
 
     string command(const string& cmd, const vector<string>& args);
 
 private:
     HNode** buckets; // массив корзин
-    int capacity; // сколько корзин
-    int size; // сколько пар хранится
+    int capacity;
+    int size;
 
     void rehash();
     HNode* findNode(const string& key) const;

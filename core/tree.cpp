@@ -1,4 +1,3 @@
-// tree.cpp — Complete Binary Tree на массиве
 #include "tree.h"
 
 Tree::Tree() : root(nullptr) {}
@@ -12,10 +11,8 @@ bool Tree::isEmpty() const {
 }
 #include <queue>
 
-
 static const char* EMPTY = "#";  // пустая ячейка
 
-// Создать новый узел
 TNode* Tree::nodeAt(int i) const {
     if (i == 0) return root;
     TNode* parent = nodeAt((i - 1) / 2);
@@ -23,7 +20,6 @@ TNode* Tree::nodeAt(int i) const {
     return (i % 2 == 1) ? parent->left : parent->right;  // вернуть левого ребёнка родителя или правого
 }
 
-// Есть ли узел в ячейке i
 bool Tree::has(int i) const {
     return nodeAt(i) != nullptr;
 }
@@ -39,12 +35,11 @@ static int lastIndex(TNode* node, int i) {
     return best;
 }
 
-// размер
 int Tree::count() const {
     return lastIndex(root, 0) + 1;
 }
 
-//новый узел на место с номером i 
+// новый узел на место с номером i
 void Tree::attach(int i, const string& value) {
     TNode* node = new TNode;
     node->value = value;
@@ -58,7 +53,6 @@ void Tree::attach(int i, const string& value) {
     
 }
 
-
 // Вставка в первую свободную ячейку (по уровням, слева направо)
 void Tree::insert(const string& value) {
     if (value == EMPTY) error("значение '#' занято под пустые ячейки");
@@ -70,7 +64,6 @@ void Tree::insert(const string& value) {
     }
 }
 
-// Вставка на конкретное место
 void Tree::insertAt(int index, const string& value) {
     if (value == EMPTY) error("значение '#' занято под пустые ячейки");
     if (has(index)) error("ячейка " + to_string(index) + " уже занята");
@@ -80,14 +73,12 @@ void Tree::insertAt(int index, const string& value) {
     attach(index, value);
 }
 
-// O(n)
 bool Tree::contains(const string& value) const {
     for (int i = 0; i < count(); i++) {
         if (has(i) && nodeAt(i)->value == value) return true;
     }
     return false;
 }
-
 
 bool Tree::isComplete() const {
     bool emptySeen = false;
@@ -101,7 +92,6 @@ bool Tree::isComplete() const {
     return true;
 }
 
-
 bool Tree::isFull() const {
     for (int i = 0; i < count(); i++) {
         if (has(i) && has(2 * i + 1) != has(2 * i + 2)) {
@@ -111,18 +101,16 @@ bool Tree::isFull() const {
     return true;
 }
 
-
-// Рисуем дерево
 string Tree::drawUpright() const {
     if (!has(0)) return "(пусто)";
 
-    int height = 0;                       // число уровней
+    int height = 0;
     while ((1 << height) - 1 < count()) height++;
 
-    int width = 1;                        // ширина самого длинного значения
+    int width = 1;
     for (int i = 0; i < count(); i++)
         if (has(i) && (int)nodeAt(i)->value.size() > width) width = nodeAt(i)->value.size();
-    int slot = width + 2;                 // ширина клетки чтобы все было видно
+    int slot = width + 2;
     int lineLen = (1 << (height - 1)) * slot;
     string out;
     for (int level = 0; level < height; level++) {
@@ -155,7 +143,6 @@ string Tree::print() const {
     return out + "По уровням: " + toText();
 }
 
-
 string Tree::toText() const {
     string result;
     for (int i = 0; i < count(); i++) {
@@ -182,7 +169,6 @@ void Tree::clear() {
     freeNode(root);
     root = nullptr;
 }
-
 
 string Tree::command(const string& cmd, const vector<string>& args) {
     if (cmd == "TINSERT") {

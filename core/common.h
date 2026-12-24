@@ -1,4 +1,3 @@
-// common.h — общее, которое нужно всем файлам.
 #ifndef COMMON_H
 #define COMMON_H
 
@@ -15,14 +14,12 @@ using namespace std;
     exit(1);
 }
 
-// у команды нужное число аргументов
 inline void needArgs(const vector<string>& args, int count, const string& format) {
     if (int(args.size()) != count) {
         error("неверное число аргументов, формат: " + format);
     }
 }
 
-// Перевести строку в номер/индекс
 inline int toIndex(const string& text) {
     if (text.empty() || text.size() > 9) error("'" + text + "' — не индекс");
     for (char c : text) {
@@ -32,10 +29,3 @@ inline int toIndex(const string& text) {
 }
 
 #endif
-
-
-//cd ~/Documents/LR3_2.1
-//open coverage/index.html
-
-// cd ~/Documents/LR3_2.1/dbms-go
-// open coverage.html

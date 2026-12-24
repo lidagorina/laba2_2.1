@@ -6,20 +6,16 @@ import (
 	"dbms-go/core/common"
 )
 
-// Load — заполнить массив элементами из файла
 func Load(a *Array, items []string) {
 	for _, item := range items {
 		push(a, item)
 	}
 }
 
-// [a, b, c]
 func Print(a *Array) string { return toString(a) }
 
-// a b c
 func ToText(a *Array) string { return toText(a) }
 
-// выполнить команду M
 func Command(a *Array, cmd string, args []string) string {
 	switch cmd {
 	case "MCREATE":

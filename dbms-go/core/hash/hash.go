@@ -1,5 +1,3 @@
-// Пакет hash — хеш-таблица с цепочками (команды на букву H).
-
 package hash
 
 import (
@@ -107,7 +105,6 @@ func remove(h *Hash, key string) string {
 	return ""
 }
 
-// {a: 1, b: 2}
 func toString(h *Hash) string {
 	result := "{"
 	for _, cur := range h.buckets {
@@ -121,7 +118,6 @@ func toString(h *Hash) string {
 	return result + "}"
 }
 
-// a 1 b 2
 func toText(h *Hash) string {
 	result := ""
 	for _, cur := range h.buckets {

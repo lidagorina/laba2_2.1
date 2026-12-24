@@ -1,4 +1,3 @@
-// helpers.h — проверка ошибок для Boost.Test и Catch2
 #ifndef HELPERS_H
 #define HELPERS_H
 

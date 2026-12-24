@@ -10,14 +10,12 @@ dbms
 *.gcov
 dbms-go/coverage.out
 
-# Go
 dbms-go/dbms
 
 # данные, которые программа сохраняет при запуске
 *.bin
 dbms-go/*.data
 
-# macOS и редакторы
 .DS_Store
 .vscode/
 .idea/

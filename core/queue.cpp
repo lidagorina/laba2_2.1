@@ -1,4 +1,3 @@
-// queue.cpp — очередь на связном списке
 #include "queue.h"
 
 Queue::Queue() : head(nullptr), tail(nullptr) {}
@@ -11,7 +10,6 @@ bool Queue::isEmpty() const {
     return head == nullptr;
 }
 
-// O(1): новый узел цепляем за последний
 void Queue::push(const string& value) {
     QNode* node = new QNode;
     node->value = value;
@@ -24,7 +22,6 @@ void Queue::push(const string& value) {
     tail = node;
 }
 
-// O(1): забираем первый узел
 string Queue::pop() {
     if (head == nullptr) error("очередь пуста");
     QNode* old = head;

@@ -4,7 +4,6 @@ import (
 	"dbms-go/core/common"
 )
 
-// заполнить структуру элементами из файла
 func Load(q *Queue, items []string) {
 	for _, item := range items {
 		push(q, item)

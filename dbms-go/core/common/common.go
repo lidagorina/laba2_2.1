@@ -1,5 +1,3 @@
-// Пакет common — общее
-
 package common
 
 import (
@@ -17,14 +15,12 @@ func Fail(message string) {
 	Exit(1)
 }
 
-// проверить, что у команды нужное число аргументов
 func NeedArgs(args []string, count int, format string) {
 	if len(args) != count {
 		Fail("неверное число аргументов, формат: " + format)
 	}
 }
 
-// перевести строку в номер/индекс
 func ToIndex(text string) int {
 	if text == "" || len(text) > 9 {
 		Fail("'" + text + "' — не индекс")

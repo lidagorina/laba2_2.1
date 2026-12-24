@@ -1,5 +1,3 @@
-// queue.h — очередь (команды на букву Q).
-// «Первым пришёл — первым ушёл»
 #ifndef QUEUE_H
 #define QUEUE_H
 
@@ -15,19 +13,19 @@ public:
     Queue();
     ~Queue();
 
-    void push(const string& value);  // встать в конец
-    string pop();                    // забрать первого
+    void push(const string& value);
+    string pop();
     bool isEmpty() const;
 
     string print() const;
-    string toText() const;  // для файла: от начала к концу
+    string toText() const;
     void clear();
 
     string command(const string& cmd, const vector<string>& args);
 
 private:
-    QNode* head;  // начало очереди
-    QNode* tail;  // конец очереди
+    QNode* head;
+    QNode* tail;
 };
 
 #endif

@@ -1,5 +1,3 @@
-// Пакет stack — стек (команды на букву S).
-
 package stack
 
 import (
@@ -12,15 +10,13 @@ type SNode struct {
 }
 
 type Stack struct {
-	top *SNode // верхний элемент
+	top *SNode
 }
 
-// O(1): новый узел становится вершиной, а старая вершина — под ним
 func push(s *Stack, value string) {
 	s.top = &SNode{value: value, next: s.top}
 }
 
-// O(1): снимаем вершину
 func pop(s *Stack) string {
 	if s.top == nil {
 		common.Fail("стек пуст")
@@ -44,7 +40,6 @@ func toString(s *Stack) string {
 	return result
 }
 
-// Для файла: от вершины ко дну
 func toText(s *Stack) string {
 	result := ""
 	for cur := s.top; cur != nil; cur = cur.next {

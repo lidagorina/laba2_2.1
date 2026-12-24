@@ -25,7 +25,6 @@ type Tree struct {
 	root *TNode
 }
 
-// Узел в ячейке i (или nil)
 func nodeAt(t *Tree, i int) *TNode {
 	if i == 0 {
 		return t.root
@@ -88,7 +87,6 @@ func insert(t *Tree, value string) {
 	}
 }
 
-// Вставка на конкретное место
 func insertAt(t *Tree, index int, value string) {
 	if value == empty {
 		common.Fail("значение '#' занято под пустые ячейки")
@@ -102,7 +100,6 @@ func insertAt(t *Tree, index int, value string) {
 	attach(t, index, value)
 }
 
-// O(n)
 func contains(t *Tree, value string) bool {
 	for i := 0; i < count(t); i++ {
 		if has(t, i) && nodeAt(t, i).value == value {
@@ -133,16 +130,15 @@ func isFull(t *Tree) bool {
 	return true
 }
 
-// Рисуем дерево
 func drawUpright(t *Tree) string {
 	if !has(t, 0) {
 		return "(пусто)"
 	}
-	height := 0 // число уровней
+	height := 0
 	for (1<<height)-1 < count(t) {
 		height++
 	}
-	width := 1 // ширина самого длинного значения
+	width := 1
 	for i := 0; i < count(t); i++ {
 		if has(t, i) && len(nodeAt(t, i).value) > width {
 			width = len(nodeAt(t, i).value)
@@ -188,7 +184,6 @@ func toString(t *Tree) string {
 	return t.root.value + " [0]\n\n" + drawUpright(t) + "По уровням: " + toText(t)
 }
 
-// Для файла: ячейки по порядку, # — пусто
 func toText(t *Tree) string {
 	items := []string{}
 	for i := 0; i < count(t); i++ {

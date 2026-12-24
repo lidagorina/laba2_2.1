@@ -1,14 +1,12 @@
-// main.go — главный файл Go-версии.
-
 // Запуск:  ./dbms --file file.data --query 'SPUSH mystack item'
 
 package main
 
 import (
-	"bufio" // чтение файла
-	"flag"  //разбор аргументов
+	"bufio"
+	"flag"
 	"fmt"
-	"os" //открыть/записать файл
+	"os"
 	"sort"
 	"strings"
 
@@ -22,7 +20,6 @@ import (
 	"dbms-go/core/tree"
 )
 
-// Все структуры хранятся по именам: имя -> структура
 var arrays = map[string]*array.Array{}
 var flists = map[string]*flist.FList{}
 var dlists = map[string]*dlist.DList{}
@@ -31,7 +28,6 @@ var queues = map[string]*queue.Queue{}
 var trees = map[string]*tree.Tree{}
 var hashes = map[string]*hash.Hash{}
 
-// Какого типа структура с таким именем
 func typeOf(name string) string {
 	if arrays[name] != nil {
 		return "ARRAY"
@@ -56,8 +52,6 @@ func typeOf(name string) string {
 	}
 	return ""
 }
-
-// Работа с файлом
 
 func loadFile(fileName string) {
 	file, err := os.Open(fileName)
@@ -99,7 +93,6 @@ func loadFile(fileName string) {
 	}
 }
 
-// "ТИП имя элементы"
 func makeLine(typeName, name, data string) string {
 	if data == "" {
 		return typeName + " " + name + "\n"
@@ -107,7 +100,6 @@ func makeLine(typeName, name, data string) string {
 	return typeName + " " + name + " " + data + "\n"
 }
 
-// Всё содержимое базы в виде текста (точто запишется в файл)
 func allToText() string {
 	lines := []string{}
 	for name, a := range arrays {
@@ -142,23 +134,20 @@ func saveFile(fileName string) {
 	os.WriteFile(fileName, []byte(allToText()), 0644)
 }
 
-// Выполнение команды
-
 func runCommand(query string) string {
 	words := strings.Fields(query)
 	if len(words) < 2 {
 		common.Fail("запрос должен быть: КОМАНДА имя [аргументы]")
 	}
-	cmd := strings.ToUpper(words[0]) //  SPUSH
-	name := words[1]                 // имя
-	args := words[2:]                // аргументы
-	typeName := typeOf(name)         // есть ли  такая структура
+	cmd := strings.ToUpper(words[0])
+	name := words[1]
+	args := words[2:]
+	typeName := typeOf(name)
 
 	if cmd == "ISMEMBER" {
 		cmd = "TGET"
 	}
 
-	// PRINT — для любой структуры
 	if cmd == "PRINT" {
 		common.NeedArgs(args, 0, "PRINT имя")
 		switch typeName {
@@ -180,7 +169,6 @@ func runCommand(query string) string {
 		common.Fail("структура '" + name + "' не найдена")
 	}
 
-	// Первая буква команды
 	cmdType := ""
 	switch cmd[0] {
 	case 'M':
@@ -213,7 +201,6 @@ func runCommand(query string) string {
 		common.Fail("структура '" + name + "' уже существует")
 	}
 
-	// Передаём команду нужной структуре
 	switch cmdType {
 	case "ARRAY":
 		if arrays[name] == nil {
@@ -264,9 +251,9 @@ func main() {
 	}
 
 	loadFile(*fileName)
-	before := allToText() // как было до команды
+	before := allToText()
 	answer := runCommand(*query)
-	if allToText() != before { // записываем файлтолько если что-то изменилось
+	if allToText() != before { // записываем файл, только если что-то изменилось
 		saveFile(*fileName)
 	}
 	fmt.Println(answer)
